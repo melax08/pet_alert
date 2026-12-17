@@ -9,6 +9,7 @@ SECRET_KEY = config("DJANGO_SECRET_KEY")
 DJANGO_ENV = config(
     "DJANGO_ENV", default="development", cast=Choices(["development", "production"])
 )
+DOMAIN_NAME = config("DOMAIN_NAME")
 
 # Application definition:
 

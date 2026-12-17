@@ -34,7 +34,7 @@ services:
       - config/.env
     environment:
       DJANGO_DATABASE_HOST: database
-      EMAIL_HOST: pet-alert-mailpit
+      EMAIL_HOST: mailpit
       REDIS_HOST: redis
 
   mailpit:

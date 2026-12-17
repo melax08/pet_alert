@@ -3,7 +3,7 @@ from typing import Any
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from server.apps.notifications.telegrams.tasks import notify_staff_about_new_advertisement
+from server.apps.notifications.emails.tasks import notify_staff_about_new_advertisement_by_email
 
 from .models import Found, Lost
 
@@ -13,4 +13,4 @@ from .models import Found, Lost
 def post_save_advertisement(created: bool, instance: Lost | Found, **kwargs: Any) -> None:
     """Process some logic after creation of the new advertisement."""
     if created:
-        notify_staff_about_new_advertisement.delay(instance.id)
+        notify_staff_about_new_advertisement_by_email.delay(instance.id)
