@@ -78,7 +78,7 @@
   </div>
 
   <h3 class="mt-4">Описание</h3>
-  <p>{{ ad.description }}</p>
+  <p>{{ ad.description|linebreaksbr }}</p>
 
   {% if ad.address %}
     {% include 'ads/includes/ya_maps.html' %}
