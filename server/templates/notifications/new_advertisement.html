@@ -15,7 +15,7 @@ origin including scheme, without a trailing slash (for example https://pet-alert
       <td style="padding: 24px; overflow-wrap: anywhere;">
         <p style="margin: 0; color: #4b5563;">Pet Alert · Уведомление для администраторов</p>
         <h1 style="font-size: 24px; line-height: 1.3;">Новое объявление №{{ advertisement.pk }}</h1>
-        <p>Проверьте описание, фотографию и контакты автора перед одобрением публикации.</p>
+        <p>Проверьте описание, фотографии и контакты автора перед одобрением публикации.</p>
 
         <h2 style="font-size: 18px;">Данные объявления</h2>
         <p>
@@ -39,15 +39,17 @@ origin including scheme, without a trailing slash (for example https://pet-alert
         <h2 style="font-size: 18px;">Описание</h2>
         <div>{{ advertisement.description|linebreaksbr }}</div>
 
-        <h2 style="font-size: 18px;">Фотография</h2>
-        {% if advertisement.image %}
-          {% with image_url=advertisement.image.url %}
-            <p><img src="{% if image_url|slice:':4' != 'http' and image_url|slice:':2' != '//' %}{{ site_url }}{% endif %}{{ image_url }}" alt="Фотография животного из объявления №{{ advertisement.pk }}" width="560" style="display: block; width: 100%; max-width: 560px; height: auto; border: 0;"></p>
-            <p><a href="{% if image_url|slice:':4' != 'http' and image_url|slice:':2' != '//' %}{{ site_url }}{% endif %}{{ image_url }}" style="color: #166534;">Открыть фотографию в полном размере</a></p>
-          {% endwith %}
-        {% else %}
-          <p>Фотография не прикреплена.</p>
-        {% endif %}
+        <h2 style="font-size: 18px;">Фотографии</h2>
+        {% for photo in advertisement.images.all %}
+          {% if photo.image %}
+            {% with image_url=photo.image.url %}
+              <p><img src="{% if image_url|slice:':4' != 'http' and image_url|slice:':2' != '//' %}{{ site_url }}{% endif %}{{ image_url }}" alt="Фотография {{ forloop.counter }} животного из объявления №{{ advertisement.pk }}" width="560" style="display: block; width: 100%; max-width: 560px; height: auto; border: 0;"></p>
+              <p><a href="{% if image_url|slice:':4' != 'http' and image_url|slice:':2' != '//' %}{{ site_url }}{% endif %}{{ image_url }}" style="color: #166534;">Открыть фотографию {{ forloop.counter }} в полном размере</a></p>
+            {% endwith %}
+          {% endif %}
+        {% empty %}
+          <p>Фотографии не прикреплены.</p>
+        {% endfor %}
 
         <h2 style="font-size: 18px;">Автор</h2>
         <p>

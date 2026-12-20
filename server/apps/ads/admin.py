@@ -1,6 +1,10 @@
 from django.contrib import admin
 
-from .models import AnimalSpecies, Found, Lost
+from .models import AdvertisementImage, AnimalSpecies, Found, Lost
+
+
+class AdvertisementImageInline(admin.TabularInline):
+    model = AdvertisementImage
 
 
 @admin.register(Lost)
@@ -10,6 +14,7 @@ class LostAdmin(admin.ModelAdmin):
     search_fields = ("description", "pet_name", "address")
     list_filter = ("species", "author")
     empty_value_display = "-пусто-"
+    inlines = [AdvertisementImageInline]
 
 
 @admin.register(Found)
@@ -19,6 +24,7 @@ class FoundAdmin(admin.ModelAdmin):
     search_fields = ("description", "address")
     list_filter = ("species", "author", "condition")
     empty_value_display = "-пусто-"
+    inlines = [AdvertisementImageInline]
 
 
 @admin.register(AnimalSpecies)

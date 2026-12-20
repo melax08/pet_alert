@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-{% load thumbnail %}
 {% load static %}
 {% block title %}
   {{ seo_title }}
@@ -55,12 +54,7 @@
   </div>
 </div>
   {% endif %}
-    {% thumbnail ad.image "900x600" crop="center" as im %}
-      <div class="detail-media">
-        <img src="{{ im.url }}" width="{{ im.width }}"
-             height="{{ im.height }}" alt="Фото объявления">
-      </div>
-    {% endthumbnail %}
+    {% include "ads/includes/image_slider.html" with advertisement=ad image_alt="Фото объявления" detail=True %}
 
   <div class="detail-facts">
     {% if ad.species %}

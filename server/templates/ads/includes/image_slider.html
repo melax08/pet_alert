@@ -1,0 +1,38 @@
+{% load thumbnail %}
+{% with images=advertisement.images.all image_size=detail|yesno:"900x600,450x450" %}
+  <div class="ad-slider{% if detail %} ad-slider--detail{% endif %}" data-image-slider role="group" aria-label="{{ image_alt }}: фотографии">
+    <div class="ad-slider__track" id="ad-images-{{ advertisement.pk }}" tabindex="0" aria-label="Фотографии — прокрутите для просмотра">
+      {% for photo in images %}
+        {% if photo.image %}
+          {% if detail %}
+            <div class="list-card__image ad-slider__slide">
+          {% else %}
+            <a class="list-card__image ad-slider__slide" href="{% url 'ads:advertisement_detail' advertisement.pk %}">
+          {% endif %}
+            {% thumbnail photo.image image_size crop="center" as im %}
+              <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" loading="lazy" alt="{{ image_alt }}, фото {{ forloop.counter }}">
+            {% endthumbnail %}
+          {% if detail %}</div>{% else %}</a>{% endif %}
+        {% endif %}
+      {% endfor %}
+      {% if detail %}
+        <div class="list-card__image ad-slider__slide ad-slider__fallback">
+      {% else %}
+        <a class="list-card__image ad-slider__slide ad-slider__fallback" href="{% url 'ads:advertisement_detail' advertisement.pk %}">
+      {% endif %}
+        {% if advertisement.species.default_image %}
+          {% thumbnail advertisement.species.default_image image_size as im %}
+            <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" loading="lazy" alt="{{ image_alt }}">
+          {% endthumbnail %}
+        {% else %}
+          <span>Фото отсутствует</span>
+        {% endif %}
+      {% if detail %}</div>{% else %}</a>{% endif %}
+    </div>
+    <div class="ad-slider__controls" hidden>
+      <button type="button" data-slide-direction="-1" aria-controls="ad-images-{{ advertisement.pk }}" aria-label="Предыдущее фото">&#10094;</button>
+      <span data-slide-counter aria-live="polite" aria-atomic="true"></span>
+      <button type="button" data-slide-direction="1" aria-controls="ad-images-{{ advertisement.pk }}" aria-label="Следующее фото">&#10095;</button>
+    </div>
+  </div>
+{% endwith %}

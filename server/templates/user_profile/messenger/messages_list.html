@@ -30,8 +30,8 @@
             {% for chat in chats %}
               <a href="{% url 'messenger:dialog_detail' chat.id %}" class="dialog-card dialog-card--link">
                 <div class="dialog-card__media">
-                  {% if chat.advertisement.image %}
-                    {% thumbnail chat.advertisement.image "160x160" crop="center" as im %}
+                  {% if chat.image %}
+                    {% thumbnail chat.image "160x160" crop="center" as im %}
                       <img src="{{ im.url }}" width="{{ im.width }}"
                            height="{{ im.height }}" alt="Объявление">
                     {% endthumbnail %}

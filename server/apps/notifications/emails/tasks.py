@@ -12,6 +12,7 @@ def notify_staff_about_new_advertisement_by_email(advertisement_id: int) -> None
     advertisement = (
         Advertisement.objects.filter(id=advertisement_id)
         .select_related("author", "species")
+        .prefetch_related("images")
         .first()
     )
     if not advertisement:

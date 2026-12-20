@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db.models import OuterRef, Subquery
 from django.http import Http404, HttpResponseRedirect
 from django.urls import reverse, reverse_lazy
 from django.utils.text import Truncator
@@ -18,7 +19,7 @@ from .forms import (
     FoundForm,
     LostForm,
 )
-from .models import Advertisement, Lost
+from .models import Advertisement, AdvertisementImage, Lost
 from .services import AdvertisementService
 
 REGISTRATION_SALT = getattr(settings, "REGISTRATION_SALT", "registration")
@@ -105,8 +106,9 @@ def _advertisement_detail_seo_context(request, advertisement):
         "seo_og_type": "article",
     }
 
-    if advertisement.image:
-        seo_context["seo_image_url"] = request.build_absolute_uri(advertisement.image.url)
+    cover = next((photo for photo in advertisement.images.all() if photo.image), None)
+    if cover:
+        seo_context["seo_image_url"] = request.build_absolute_uri(cover.image.url)
     elif advertisement.species and advertisement.species.default_image:
         seo_context["seo_image_url"] = request.build_absolute_uri(
             advertisement.species.default_image.url
@@ -165,6 +167,10 @@ class CreateLostAdvertisementView(RegistrationView):
         adv_instance = ad_form.save(commit=False)
         adv_instance.author = author_to_set
         adv_instance.save()
+        for position, image in enumerate(ad_form.cleaned_data.get("images") or []):
+            AdvertisementImage.objects.create(
+                advertisement=adv_instance, image=image, position=position
+            )
 
         if reg_form:
             return author_to_set
@@ -263,7 +269,11 @@ class AdvertisementListView(ListView):
 
     def get_queryset(self):
         """Creates filterset by filterset_class, returns the resulting queryset."""
-        queryset = self.model.objects.select_related("species").filter(active=True, open=True)
+        queryset = (
+            self.model.objects.select_related("species")
+            .prefetch_related("images")
+            .filter(active=True, open=True)
+        )
         self.filterset = self.filterset_class(self.request.GET, queryset=queryset)
         return self.filterset.qs
 
@@ -284,9 +294,20 @@ class AdvertisementMapView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
+        # ToDo: delete this
+        main_image = (
+            AdvertisementImage.objects.filter(advertisement_id=OuterRef("pk"))
+            .exclude(image="")
+            .order_by("position", "pk")
+            .values("image")[:1]
+        )
+
         context["filter"] = AdvertisementListFilterSet(
             self.request.GET,
-            queryset=Advertisement.objects.select_related("species").filter(active=True, open=True),
+            queryset=Advertisement.objects.select_related("species")
+            .filter(active=True, open=True)
+            .annotate(image=Subquery(main_image)),
         )
         context.update(_advertisement_collection_seo_context(self.request, is_map=True))
         return context
@@ -318,7 +339,7 @@ class AdvertisementDetailView(DetailView):
 
     def get_queryset(self):
         """Get queryset with join tables author and type."""
-        return self.model.objects.select_related("author", "species")
+        return self.model.objects.select_related("author", "species").prefetch_related("images")
 
     def get_context_data(self, *, object_list=None, **kwargs):
         context = super().get_context_data(**kwargs)

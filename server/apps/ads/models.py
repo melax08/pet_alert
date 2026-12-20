@@ -58,12 +58,6 @@ class Advertisement(TimeStampedModelMixin, PolymorphicModel):
     longitude = models.DecimalField(
         "Долгота", max_digits=9, decimal_places=6, blank=True, null=True
     )
-    image = models.ImageField(
-        "Фотография",
-        upload_to="main/img",
-        blank=True,
-        help_text="Прикрепите фотографию питомца",
-    )
     description = models.TextField("Описание", help_text="Опишите питомца")
     age = models.CharField(
         "Возраст животного",
@@ -179,3 +173,26 @@ ADVERTISEMENT_TYPES_LITERAL_MODEL_MAPPING: dict[str, type[Advertisement]] = {
     AdvertisementType.LOST: Lost,
     AdvertisementType.FOUND: Found,
 }
+
+
+class AdvertisementImage(TimeStampedModelMixin):
+    advertisement = models.ForeignKey(
+        Advertisement,
+        on_delete=models.CASCADE,
+        related_name="images",
+    )
+    image = models.ImageField(
+        "Фотография",
+        upload_to="main/img",
+        blank=True,
+        help_text="Прикрепите фотографию питомца",
+    )
+    position = models.PositiveSmallIntegerField("Порядок", default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+        verbose_name = "Изображение"
+        verbose_name_plural = "Изображения"
+
+    def __str__(self) -> str:
+        return f"Изображение №{self.position} объявления: {self.advertisement}"

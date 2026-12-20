@@ -12,6 +12,7 @@ class UserAdsService:
         """Get all active user advertisements from lost and found."""
         return (
             self.user.advertisements.select_related("species")
+            .prefetch_related("images")
             .filter(active=True, open=True)
             .order_by("-created_at")
         )
@@ -23,6 +24,7 @@ class UserAdsService:
         """
         return (
             self.user.advertisements.select_related("species")
+            .prefetch_related("images")
             .filter(Q(active=False) | Q(open=False))
             .order_by("-created_at")
         )

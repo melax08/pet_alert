@@ -51,17 +51,7 @@
         {% for found in founds %}
           <article class="card">
             <div class="card-body">
-              <a class="list-card__image" href="{% url 'ads:advertisement_detail' found.id %}">
-                {% if found.image %}
-                  {% thumbnail found.image "450x450" crop="center" as im %}
-                    <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" alt="Найденный питомец">
-                  {% endthumbnail %}
-                {% else %}
-                  {% thumbnail found.type__default_image "450x450" crop="center" as im %}
-                    <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" alt="Найденный питомец">
-                  {% endthumbnail %}
-                {% endif %}
-              </a>
+              {% include "ads/includes/image_slider.html" with advertisement=found image_alt="Найденный питомец" %}
               <div class="meta-line mt-3"><span>{{ found.created_at }}</span></div>
               <a href="{% url 'ads:advertisement_detail' found.id %}" class="pa-link">Подробнее</a>
             </div>
@@ -82,17 +72,7 @@
         {% for lost in losts %}
           <article class="card">
             <div class="card-body">
-              <a class="list-card__image" href="{% url 'ads:advertisement_detail' lost.id %}">
-                {% if lost.image %}
-                  {% thumbnail lost.image "450x450" crop="center" as im %}
-                    <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" alt="Потерянный питомец">
-                  {% endthumbnail %}
-                {% else %}
-                  {% thumbnail lost.type__default_image "450x450" crop="center" as im %}
-                    <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" alt="Потерянный питомец">
-                  {% endthumbnail %}
-                {% endif %}
-              </a>
+              {% include "ads/includes/image_slider.html" with advertisement=lost image_alt="Потерянный питомец" %}
               <div class="meta-line mt-3"><span>{{ lost.created_at }}</span></div>
               <a href="{% url 'ads:advertisement_detail' lost.id %}" class="pa-link">Подробнее</a>
             </div>

@@ -1,6 +1,7 @@
 from django.db.models import Count, OuterRef, Q, QuerySet, Subquery
 from django.http import Http404
 
+from server.apps.ads.models import AdvertisementImage
 from server.apps.users.models import User
 
 from .forms import SendMessageForm
@@ -23,6 +24,12 @@ class MessengerService:
             .order_by("-pub_date")
             .values("content")[:1]
         )
+        main_image = (
+            AdvertisementImage.objects.filter(advertisement__id=OuterRef("advertisement__pk"))
+            .exclude(image="")
+            .order_by("position", "pk")
+            .values("image")[:1]
+        )
 
         return (
             Dialog.objects.select_related(
@@ -39,6 +46,7 @@ class MessengerService:
                     "messages",
                     filter=Q(messages__recipient=self._user, messages__checked=False),
                 ),
+                image=Subquery(main_image),
             )
             .order_by("-latest_message_date")
         )
@@ -55,6 +63,9 @@ class MessengerService:
         )
         if not dialog or not (dialog.author == self._user or dialog.questioner == self._user):
             return None
+
+        advertisement_photo = dialog.advertisement.images.exclude(image="").first()
+        dialog.image = advertisement_photo.image
 
         return dialog
 

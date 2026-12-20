@@ -15,13 +15,13 @@ class AdvertisementService:
     ) -> None:
         context["founds"] = (
             Found.objects.select_related("species")
-            .filter(active=True, open=True)
-            .values("id", "created_at", "image", "species__default_image")[:ads_count]
+            .prefetch_related("images")
+            .filter(active=True, open=True)[:ads_count]
         )
         context["losts"] = (
             Lost.objects.select_related("species")
-            .filter(active=True, open=True)
-            .values("id", "created_at", "image", "species__default_image")[:ads_count]
+            .prefetch_related("images")
+            .filter(active=True, open=True)[:ads_count]
         )
 
     @staticmethod

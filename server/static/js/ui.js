@@ -117,3 +117,127 @@
     }
   });
 })();
+
+// Native scrolling keeps galleries usable with touch and without JavaScript.
+document.querySelectorAll('[data-image-slider]').forEach((slider) => {
+  const track = slider.querySelector('.ad-slider__track');
+  const slides = Array.from(track.children).filter((slide) => !slide.classList.contains('ad-slider__fallback'));
+  if (slides.length < 2) return;
+
+  const controls = slider.querySelector('.ad-slider__controls');
+  const previous = controls.querySelector('[data-slide-direction="-1"]');
+  const next = controls.querySelector('[data-slide-direction="1"]');
+  const counter = controls.querySelector('[data-slide-counter]');
+  const currentIndex = () => Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+  const update = () => {
+    const index = currentIndex();
+    counter.textContent = `${index + 1} / ${slides.length}`;
+    previous.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+  };
+
+  controls.hidden = false;
+  controls.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-slide-direction]');
+    if (!button) return;
+    const index = Math.max(0, Math.min(slides.length - 1, currentIndex() + Number(button.dataset.slideDirection)));
+    track.scrollTo({
+      left: index * track.clientWidth,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+});
+
+// Keep the accumulated selection in the file input for a normal multipart POST.
+document.querySelectorAll('[data-image-upload]').forEach((upload) => {
+  const input = upload.querySelector('input[type="file"]');
+  if (!input || typeof DataTransfer === 'undefined') return;
+  try {
+    input.files = new DataTransfer().files;
+  } catch (_) {
+    return; // Keep the native input available in older browsers.
+  }
+  const limit = Number(input.dataset.maxFiles);
+  const status = document.getElementById(`${input.id}-status`);
+  const previews = upload.querySelector('[data-image-previews]');
+  const addButton = upload.querySelector('[data-image-add]');
+  const dropzone = upload.querySelector('[data-image-dropzone]');
+  let files = [];
+  let urls = [];
+
+  function render(message = '') {
+    const transfer = new DataTransfer();
+    files.forEach((file) => transfer.items.add(file));
+    input.files = transfer.files;
+    urls.forEach((url) => URL.revokeObjectURL(url));
+    urls = [];
+    previews.replaceChildren();
+    files.forEach((file, index) => {
+      const card = document.createElement('div');
+      card.className = 'image-upload__preview';
+      const image = document.createElement('img');
+      const url = URL.createObjectURL(file);
+      urls.push(url);
+      image.src = url;
+      image.alt = file.name;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'image-upload__remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `Удалить фотографию ${file.name}`);
+      remove.addEventListener('click', () => {
+        files.splice(index, 1);
+        render();
+        const buttons = previews.querySelectorAll('button');
+        (buttons[Math.min(index, buttons.length - 1)] || addButton).focus();
+      });
+      const caption = document.createElement('span');
+      caption.textContent = file.name;
+      card.append(image, remove, caption);
+      previews.append(card);
+    });
+    addButton.disabled = files.length >= limit;
+    status.textContent = message || `Добавлено фотографий: ${files.length} из ${limit}.`;
+    status.classList.toggle('text-danger', Boolean(message));
+  }
+
+  function addFiles(selection) {
+    const incoming = Array.from(selection);
+    if (incoming.some((file) => file.type && !file.type.startsWith('image/'))) {
+      render('Выберите изображения. Остальные файлы не добавлены.');
+      return;
+    }
+    if (files.length + incoming.length > limit) {
+      render(`Можно добавить не более ${limit} фотографий. Уже добавлено: ${files.length}. Выберите меньше файлов.`);
+      return;
+    }
+    files.push(...incoming);
+    render();
+  }
+
+  input.hidden = true;
+  upload.querySelector('.image-upload__label').removeAttribute('for');
+  upload.querySelector('.image-upload__enhanced').hidden = false;
+  addButton.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => addFiles(input.files));
+  ['dragenter', 'dragover'].forEach((name) => dropzone.addEventListener(name, (event) => {
+    event.preventDefault();
+    dropzone.classList.add('is-dragging');
+  }));
+  dropzone.addEventListener('dragleave', (event) => {
+    if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('is-dragging');
+  });
+  dropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropzone.classList.remove('is-dragging');
+    addFiles(event.dataTransfer.files);
+  });
+  input.form.addEventListener('reset', () => {
+    files = [];
+    render();
+  });
+  render();
+});

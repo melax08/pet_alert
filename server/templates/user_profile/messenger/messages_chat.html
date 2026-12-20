@@ -20,8 +20,8 @@
           <div class="chat-header">
             <div class="chat-header__main">
               <div class="chat-header__media">
-                {% if advertisement.image %}
-                  {% thumbnail advertisement.image "120x120" crop="center" as im %}
+                {% if dialog.image %}
+                  {% thumbnail dialog.image "120x120" crop="center" as im %}
                     <img src="{{ im.url }}" width="{{ im.width }}"
                          height="{{ im.height }}" alt="Объявление">
                   {% endthumbnail %}

@@ -96,7 +96,24 @@
                 {% endif %}
               >
                 <div>
-                  {{ field }}
+                  {% if field.name == "images" %}
+                    <div class="image-upload" data-image-upload>
+                      <label for="{{ field.id_for_label }}" class="image-upload__label">{{ field.label }}</label>
+                      {{ field }}
+                      <div class="image-upload__enhanced" hidden>
+                        <div class="image-upload__dropzone" data-image-dropzone>
+                          <span class="image-upload__icon" aria-hidden="true">＋</span>
+                          <strong>Добавьте фотографии питомца</strong>
+                          <span>Перетащите сюда или выберите файлы</span>
+                          <button type="button" class="btn btn-outline-pa-green" data-image-add>Добавить фотографии</button>
+                        </div>
+                        <div class="image-upload__previews" data-image-previews></div>
+                      </div>
+                      <small id="{{ field.id_for_label }}-status" class="form-text" aria-live="polite" aria-atomic="true"></small>
+                    </div>
+                  {% else %}
+                    {{ field }}
+                  {% endif %}
                   {% if field.help_text %}
                     <small id="{{ field.id_for_label }}-help"
                            class="form-text text-muted">

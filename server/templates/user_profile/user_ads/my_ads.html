@@ -1,6 +1,4 @@
 {% extends 'base.html' %}
-{% load thumbnail %}
-{% load static %}
 {% load user_filters %}
 {% block title %}
   Мои объявления
@@ -20,17 +18,7 @@
     <article class="border-bottom border-start border-end {% if forloop.last %} rounded-bottom {% endif %}">
       <div class="row g-0 position-relative">
         <div class="col-md-5 col-lg-4 col-xl-3 mb-md-0 p-4 pb-0 pb-md-4">
-        {% if ad.image %}
-          {% thumbnail ad.image "200x200" crop="center" as im %}
-            <img src="{{ im.url }}" width="{{ im.width }}"
-                 height="{{ im.height }}" class="rounded">
-          {% endthumbnail %}
-        {% else %}
-          {% thumbnail ad.species.default_image "200x200" crop="center" as im %}
-            <img src="{{ im.url }}" width="{{ im.width }}"
-                 height="{{ im.height }}" class="rounded">
-          {% endthumbnail %}
-        {% endif %}
+          {% include "ads/includes/image_slider.html" with advertisement=ad image_alt="Фото объявления" %}
         </div>
       <div class="col-md-7 col-lg-8 col-xl-9 p-4 ps-md-0">
         {% if ad|getmodelname == 'found' %}

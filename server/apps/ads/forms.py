@@ -4,7 +4,7 @@ from django_recaptcha.fields import ReCaptchaField
 from django_recaptcha.widgets import ReCaptchaV2Checkbox
 from phonenumber_field.formfields import PhoneNumberField
 
-from server.apps.core.forms import CustomWidgetMixin
+from server.apps.core.forms import CustomWidgetMixin, MultipleImageField, MultipleImageInput
 
 from .models import Found, Lost
 
@@ -21,6 +21,19 @@ class BaseAddForm(CustomWidgetMixin, forms.ModelForm):
     - Add placeholders with label information for all fields.
     - Address and coords fields are hidden.
     """
+
+    images = MultipleImageField(
+        label="Фотографии",
+        required=False,
+        max_files=5,
+        widget=MultipleImageInput(
+            attrs={
+                "accept": "image/*",
+                "data-max-files": 5,
+                "aria-describedby": "id_images-help id_images-status",
+            }
+        ),
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -66,7 +79,7 @@ class LostForm(BaseAddForm):
             "latitude",
             "longitude",
             "species",
-            "image",
+            "images",
             "description",
             "pet_name",
             "age",
@@ -88,7 +101,7 @@ class FoundForm(LostForm):
             "latitude",
             "longitude",
             "species",
-            "image",
+            "images",
             "description",
             "age",
             "condition",
@@ -109,7 +122,6 @@ class AuthorizedLostForm(BaseAddForm):
             "latitude",
             "longitude",
             "species",
-            "image",
             "description",
             "pet_name",
             "age",
@@ -126,7 +138,6 @@ class AuthorizedFoundForm(BaseAddForm):
             "latitude",
             "longitude",
             "species",
-            "image",
             "description",
             "age",
             "condition",

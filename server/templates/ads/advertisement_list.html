@@ -1,6 +1,4 @@
 {% extends 'base.html' %}
-{% load thumbnail %}
-{% load static %}
 {% load user_filters %}
 {% block title %}
   {{ seo_title }}
@@ -12,17 +10,7 @@
   {% else %}
   {% for ad in page_obj %}
     <article class="list-card{% if not forloop.last %} mb-3{% endif %}">
-      <div class="list-card__image">
-        {% if ad.image %}
-          {% thumbnail ad.image "400x400" crop="center" as im %}
-            <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" alt="Фото объявления">
-          {% endthumbnail %}
-        {% else %}
-          {% thumbnail ad.species.default_image "400x400" crop="center" as im %}
-            <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}" alt="Фото объявления">
-          {% endthumbnail %}
-        {% endif %}
-      </div>
+      {% include "ads/includes/image_slider.html" with advertisement=ad image_alt="Фото объявления" %}
       <div class="list-card__body">
         {% if ad|getmodelname == 'lost' %}
           <h3 class="mt-0 text-break">Пропал: {{ ad.pet_name }}</h3>
